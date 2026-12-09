@@ -49,7 +49,7 @@
   .tab{scroll-margin-bottom:240px}
   .song:hover{background:rgba(255,255,255,.07)}
   .song.playing{border-color:rgba(255,176,32,.65);background:rgba(255,176,32,.10)}
-  .song.dragging{opacity:.45;border-style:dashed}
+  .song.dragging{opacity:.45;border-style:dashed;position:relative;z-index:6;will-change:transform;box-shadow:0 10px 24px rgba(0,0,0,.45)}
   .song.drag-over-before{box-shadow:inset 0 3px 0 var(--amber);background:rgba(255,176,32,.12)}
   .song.drag-over-after{box-shadow:inset 0 -3px 0 var(--amber);background:rgba(255,176,32,.12)}
   .drag-handle{flex:0 0 auto;cursor:grab;color:var(--muted2);font-size:18px;line-height:1;padding:8px 2px;touch-action:none}
@@ -318,21 +318,49 @@
     errorBox.textContent = msg; errorBox.classList.add('show');
   }
 
-  // ---- Drag-and-drop reorder ----
-  // Drag starts from the handle only: mousedown on the handle arms the
-  // row (draggable = true), so plain clicks/taps on the row still play.
-  // A drop only lands on a row from the SAME collection (in the All view,
-  // cross-collection drops are ignored), and it rewrites that collection's
-  // order array — which queue() reads, so next/prev/loop/shuffle follow
-  // the new order immediately. The new order is saved to localStorage.
+  // ---- Drag-to-reorder (Pointer Events: mouse + touch, one path) ----
+  // A drag starts from the ⠿ handle only. The handle has touch-action:none,
+  // so a gesture that begins on the handle never scrolls the page, while
+  // swiping anywhere else on a row or the list still scrolls normally.
+  // Past a small movement threshold the source row dims/dashes and follows
+  // the pointer via transform; the row nearest the pointer (same
+  // collection only — in the All view, cross-collection targets are
+  // ignored) shows the amber insertion bar on its nearer half. Releasing
+  // the pointer rewrites that collection's order array through reorder()
+  // — which queue() reads, so next/prev/loop/shuffle follow the new order
+  // immediately — and saves it to localStorage.
   var dragId = null;
   var dragColl = null;
   var dragAfter = false;
   var dragTargetEl = null;
+  var dragTargetId = null;
+  var dragRowEl = null;
+  var dragPointerId = null;
+  var dragStartY = 0;
+  var dragActive = false;
+  var suppressClick = false;
   function clearDragMarks(){
     var marked = listEl.querySelectorAll('.drag-over-before, .drag-over-after');
     for (var i = 0; i < marked.length; i++) marked[i].classList.remove('drag-over-before','drag-over-after');
     dragTargetEl = null;
+  }
+  function findDropTarget(y){
+    // The dragged row is translated to follow the pointer, so targets are
+    // computed from the OTHER rows' untransformed positions: the first
+    // same-collection row whose midpoint is below the pointer takes the
+    // drop before it; if the pointer is past every midpoint, the drop
+    // lands after the last same-collection row.
+    var rows = listEl.querySelectorAll('.song');
+    var last = null;
+    for (var i = 0; i < rows.length; i++){
+      var el = rows[i];
+      if (el === dragRowEl) continue;
+      if (el.getAttribute('data-collection') !== dragColl) continue;
+      var r = el.getBoundingClientRect();
+      if (y < r.top + r.height / 2) return { el: el, after: false };
+      last = { el: el, after: true };
+    }
+    return last;
   }
   function reorder(coll, movingId, targetId, after){
     var arr = orders[coll].slice();
@@ -357,6 +385,8 @@
       row.setAttribute('role','listitem');
       row.setAttribute('tabindex','0');
       row.setAttribute('aria-label', 'Play ' + s.title);
+      row.setAttribute('data-song-id', id);
+      row.setAttribute('data-collection', s.collection);
       var thumbHtml;
       if (s.type === 'drive'){
         thumbHtml = '<span class="drive-thumb" aria-hidden="true">🦆</span>';
@@ -377,6 +407,7 @@
         '<span class="song-play">'+(si===currentIndex && isPlaying ? '❚❚' : '▶')+'</span>';
 
       row.addEventListener('click', function(){
+        if (suppressClick){ suppressClick = false; return; }
         if (si===currentIndex){ togglePlay(); } else { loadTrack(si, true); }
       });
       row.addEventListener('keydown', function(e){
@@ -388,46 +419,70 @@
       var link = row.querySelector('.song-link');
       link.addEventListener('click', function(e){ e.stopPropagation(); });
 
-      // Drag-and-drop (handle-armed)
+      // Drag-to-reorder via Pointer Events (handle only; mouse + touch).
       var handle = row.querySelector('.drag-handle');
-      handle.addEventListener('mousedown', function(){ row.draggable = true; });
-      row.addEventListener('dragstart', function(e){
-        dragId = id; dragColl = s.collection; dragAfter = false;
-        row.classList.add('dragging');
-        try{
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', id);
-        }catch(err){}
-      });
-      row.addEventListener('dragend', function(){
-        row.draggable = false;
-        row.classList.remove('dragging');
-        dragId = null; dragColl = null;
-        clearDragMarks();
-      });
-      row.addEventListener('dragover', function(e){
-        if (dragId === null || dragId === id || s.collection !== dragColl) return;
+      handle.addEventListener('pointerdown', function(e){
+        if (dragId !== null) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
-        try{ e.dataTransfer.dropEffect = 'move'; }catch(err){}
-        var rect = row.getBoundingClientRect();
-        dragAfter = (e.clientY - rect.top) > rect.height / 2;
-        if (dragTargetEl !== row) clearDragMarks();
-        dragTargetEl = row;
-        row.classList.toggle('drag-over-before', !dragAfter);
-        row.classList.toggle('drag-over-after', dragAfter);
-      });
-      row.addEventListener('dragleave', function(){
-        row.classList.remove('drag-over-before','drag-over-after');
-        if (dragTargetEl === row) dragTargetEl = null;
-      });
-      row.addEventListener('drop', function(e){
-        e.preventDefault();
-        if (dragId !== null && dragId !== id && s.collection === dragColl){
-          reorder(dragColl, dragId, id, dragAfter);
+        dragId = id;
+        dragColl = s.collection;
+        dragAfter = false;
+        dragTargetId = null;
+        dragTargetEl = null;
+        dragRowEl = row;
+        dragPointerId = e.pointerId;
+        dragStartY = e.clientY;
+        dragActive = false;
+        try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+        window.addEventListener('pointermove', onDragMove, { passive: false });
+        window.addEventListener('pointerup', onDragEnd);
+        window.addEventListener('pointercancel', onDragEnd);
+
+        function onDragMove(ev){
+          if (ev.pointerId !== dragPointerId) return;
+          var dy = ev.clientY - dragStartY;
+          if (!dragActive){
+            if (Math.abs(dy) < 4) return;
+            dragActive = true;
+            row.classList.add('dragging');
+          }
+          if (ev.cancelable) ev.preventDefault();
+          row.style.transform = 'translateY(' + dy + 'px)';
+          var t = findDropTarget(ev.clientY);
+          var newTarget = t ? t.el : null;
+          var newAfter = t ? t.after : false;
+          if (newTarget !== dragTargetEl || newAfter !== dragAfter){
+            clearDragMarks();
+            dragAfter = newAfter;
+            dragTargetId = newTarget ? newTarget.getAttribute('data-song-id') : null;
+            dragTargetEl = newTarget;
+            if (newTarget) newTarget.classList.add(newAfter ? 'drag-over-after' : 'drag-over-before');
+          }
         }
-        dragId = null; dragColl = null;
-        clearDragMarks();
-        renderList();
+
+        function onDragEnd(ev){
+          if (ev.pointerId !== dragPointerId) return;
+          window.removeEventListener('pointermove', onDragMove);
+          window.removeEventListener('pointerup', onDragEnd);
+          window.removeEventListener('pointercancel', onDragEnd);
+          var commit = dragActive && ev.type === 'pointerup' &&
+            dragTargetId !== null && dragTargetId !== dragId;
+          var coll = dragColl, moving = dragId, target = dragTargetId, after = dragAfter;
+          row.classList.remove('dragging');
+          row.style.transform = '';
+          clearDragMarks();
+          dragId = null; dragColl = null; dragTargetId = null;
+          dragRowEl = null; dragPointerId = null; dragActive = false;
+          if (commit){
+            // The pointerup is followed by a click on the row; swallow it
+            // so a reorder never also plays/pauses a song.
+            suppressClick = true;
+            setTimeout(function(){ suppressClick = false; }, 300);
+            reorder(coll, moving, target, after);
+            renderList();
+          }
+        }
       });
 
       listEl.appendChild(row);
