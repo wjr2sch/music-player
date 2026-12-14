@@ -35,6 +35,13 @@
   .now-sub{color:var(--muted);font-weight:700;font-size:14px}
   .status-pill{display:inline-flex;margin-top:10px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted)}
   .status-pill.live{color:#0a1128;background:var(--teal);border-color:transparent}
+  .thumb-link{display:grid;place-items:center;background:linear-gradient(135deg,rgba(45,212,191,.28),rgba(255,107,157,.28));color:var(--text);font-size:24px;font-weight:900}
+  .link-card{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:linear-gradient(135deg,var(--panel2),var(--panel));z-index:3}
+  .link-card.show{display:grid}
+  .lc-site{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:900}
+  .lc-title{font-family:"Fredoka",sans-serif;font-size:clamp(22px,4.5vw,34px);line-height:1.1;margin:8px 0 18px}
+  .lc-btn{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:var(--amber-dark);font-weight:900;font-size:16px;padding:14px 26px;border-radius:999px;text-decoration:none;min-height:52px}
+  .lc-btn:active{transform:scale(.97)}
 
   /* Tabs */
   .tabs{display:flex;gap:8px;margin:20px 0 12px;flex-wrap:wrap}
@@ -122,6 +129,13 @@
     <div class="video-frame">
       <div class="yt-wrap" id="ytWrap"><div id="ytplayer"></div></div>
       <div class="video-placeholder" id="videoPlaceholder">Loading…</div>
+      <div class="link-card" id="linkCard">
+        <div>
+          <div class="lc-site" id="linkCardSite">Coloring Bunny</div>
+          <div class="lc-title" id="linkCardTitle">Christmas Color by Number Coloring Pages</div>
+          <a class="lc-btn" id="linkCardBtn" href="https://coloringbunny.com/christmas-color-by-number-coloring-pages/" target="_blank" rel="noopener">Open website ↗</a>
+        </div>
+      </div>
     </div>
     <div class="now-row">
       <div style="flex:1;min-width:220px">
@@ -143,6 +157,7 @@
     <button class="tab" role="tab" data-filter="hopscotch" aria-selected="false">Hopscotch <span class="count">28</span></button>
     <button class="tab" role="tab" data-filter="numbers" aria-selected="false">Numbers <span class="count">23</span></button>
     <button class="tab" role="tab" data-filter="timer" aria-selected="false">Timer <span class="count">10</span></button>
+    <button class="tab" role="tab" data-filter="links" aria-selected="false">Links <span class="count">1</span></button>
   </div>
 
   <div class="list" id="songList" role="list"></div>
@@ -310,6 +325,7 @@
     { title: "🐶15 Minute Cute Study Timer | Cute Lofi Study With Me (Calm Lofi Music)", artist: "Calm Study Lofi", collection: "timer", label: "Timer", type: "youtube", id: "UrIRmue-ms0" },
     { title: "30 Minute Timer with Music for Classroom 🌙 Cozy Night Lofi Study Timer", artist: "Kelp Lofi Timer", collection: "timer", label: "Timer", type: "youtube", id: "SGhjf5TSO08" },
     { title: "60 Minute Timer 🐱 1 Hour Study Timer for Classroom Focus | study with me, lofi jazz", artist: "Slow Cat Jazz", collection: "timer", label: "Timer", type: "youtube", id: "vhse9WjmNeg" },
+    { title: "Christmas Color by Number Coloring Pages", artist: "Coloring Bunny", collection: "links", label: "Links", type: "link", id: "link-coloring-bunny-christmas", url: "https://coloringbunny.com/christmas-color-by-number-coloring-pages/" },
   ];
 
   var listEl = document.getElementById('songList');
@@ -328,6 +344,10 @@
   var statusPill = document.getElementById('statusPill');
   var errorBox = document.getElementById('errorBox');
   var placeholder = document.getElementById('videoPlaceholder');
+  var linkCard = document.getElementById('linkCard');
+  var linkCardSite = document.getElementById('linkCardSite');
+  var linkCardTitle = document.getElementById('linkCardTitle');
+  var linkCardBtn = document.getElementById('linkCardBtn');
 
   var filter = 'all';
   var currentIndex = 0;
@@ -347,6 +367,7 @@
   // (newly added) are appended in built-in order; stored IDs that no
   // longer exist are dropped.
   function songId(s){ return s.id; }
+  function isLink(s){ return !!s && s.type === 'link'; }
   function collectionNames(){
     var names = [];
     SONGS.forEach(function(s){ if (names.indexOf(s.collection) === -1) names.push(s.collection); });
@@ -386,10 +407,11 @@
   function syncFrame(){
     var yt = ytEl();
     var wrap = document.getElementById('ytWrap');
-    if (wrap) wrap.style.display = '';
-    if (yt) yt.style.display = '';
-    if (placeholder && playerReady) placeholder.style.display = 'none';
-    else if (placeholder) placeholder.style.display = '';
+    var link = isLink(SONGS[currentIndex]);
+    if (wrap) wrap.style.display = link ? 'none' : '';
+    if (yt) yt.style.display = link ? 'none' : '';
+    if (linkCard) linkCard.classList.toggle('show', link);
+    if (placeholder) placeholder.style.display = (!link && !playerReady) ? '' : 'none';
   }
   function pauseYouTube(){
     try{ if (playerReady && player && player.pauseVideo) player.pauseVideo(); }catch(e){}
@@ -421,6 +443,7 @@
     if (filter==='all'){
       var q = [];
       collectionNames().forEach(function(c){
+        if (c === 'links') return; // Links are websites, not songs — All stays video-only
         orderedIndices(c).forEach(function(i){ q.push(i); });
       });
       return q;
@@ -502,31 +525,41 @@
       row.className = 'song' + (si===currentIndex ? ' playing' : '');
       row.setAttribute('role','listitem');
       row.setAttribute('tabindex','0');
-      row.setAttribute('aria-label', 'Play ' + s.title);
+      var link = isLink(s);
+      row.setAttribute('aria-label', (link ? 'Open website: ' : 'Play ') + s.title);
       row.setAttribute('data-song-id', id);
       row.setAttribute('data-collection', s.collection);
-      var thumb = 'https://i.ytimg.com/vi/' + s.id + '/mqdefault.jpg';
-      var thumbHtml = '<img class="thumb" src="'+thumb+'" alt="" loading="lazy" />';
+      var thumbHtml = link
+        ? '<span class="thumb thumb-link" aria-hidden="true">↗</span>'
+        : '<img class="thumb" src="https://i.ytimg.com/vi/' + s.id + '/mqdefault.jpg" alt="" loading="lazy" />';
       var tagClass = 'tag';
-      var linkUrl = 'https://www.youtube.com/watch?v=' + s.id;
-      var linkLabel = 'Open on YouTube';
+      var linkUrl = link ? s.url : 'https://www.youtube.com/watch?v=' + s.id;
+      var linkLabel = link ? 'Open website' : 'Open on YouTube';
       row.innerHTML =
         '<span class="drag-handle" title="Drag to reorder" aria-hidden="true">⠿</span>' +
         thumbHtml +
         '<span class="song-main"><span class="song-title">'+s.title+'</span>' +
-        '<span class="song-meta"><span class="'+tagClass+'">'+s.label+'</span><span>'+s.artist+'</span><span class="eq"><b></b><b></b><b></b></span></span></span>' +
+        '<span class="song-meta"><span class="'+tagClass+'">'+s.label+'</span><span>'+s.artist+'</span>' +
+        (link ? '' : '<span class="eq"><b></b><b></b><b></b></span>') + '</span></span>' +
         '<a class="song-link" href="'+linkUrl+'" target="_blank" rel="noopener" aria-label="'+linkLabel+': '+s.title+'" title="'+linkLabel+'">' +
         '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></a>' +
-        '<span class="song-play">'+(si===currentIndex && isPlaying ? '❚❚' : '▶')+'</span>';
+        '<span class="song-play">'+(link ? '↗' : (si===currentIndex && isPlaying ? '❚❚' : '▶'))+'</span>';
 
+      function activateRow(){
+        if (isLink(SONGS[si])){
+          loadTrack(si, false);
+          window.open(SONGS[si].url, '_blank', 'noopener');
+        } else if (si===currentIndex){ togglePlay(); }
+        else { loadTrack(si, true); }
+      }
       row.addEventListener('click', function(){
         if (suppressClick){ suppressClick = false; return; }
-        if (si===currentIndex){ togglePlay(); } else { loadTrack(si, true); }
+        activateRow();
       });
       row.addEventListener('keydown', function(e){
         if (e.key === 'Enter' || e.key === ' '){
           e.preventDefault(); e.stopPropagation();
-          if (si===currentIndex){ togglePlay(); } else { loadTrack(si, true); }
+          activateRow();
         }
       });
       var link = row.querySelector('.song-link');
@@ -603,18 +636,24 @@
   }
   function updateUI(){
     var s = SONGS[currentIndex];
+    var link = isLink(s);
     nowTitle.textContent = s.title;
-    if (nowLabel) nowLabel.textContent = 'Now playing • ' + s.label;
+    if (nowLabel) nowLabel.textContent = (link ? 'Link • ' : 'Now playing • ') + s.label;
     nowSub.textContent = s.artist;
-    playBtn.textContent = isPlaying ? '❚❚' : '▶';
-    playBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+    playBtn.textContent = link ? '↗' : (isPlaying ? '❚❚' : '▶');
+    playBtn.setAttribute('aria-label', link ? 'Open website' : (isPlaying ? 'Pause' : 'Play'));
+    if (link){
+      if (linkCardSite) linkCardSite.textContent = s.artist;
+      if (linkCardTitle) linkCardTitle.textContent = s.title;
+      if (linkCardBtn) linkCardBtn.href = s.url;
+    }
     syncFrame();
     renderList();
     // Media Session
     if ('mediaSession' in navigator){
       try{
         var meta = { title: s.title, artist: s.artist, album: 'wjr2player' };
-        meta.artwork = [{src:'https://i.ytimg.com/vi/'+s.id+'/mqdefault.jpg', sizes:'320x180', type:'image/jpeg'}];
+        if (!link) meta.artwork = [{src:'https://i.ytimg.com/vi/'+s.id+'/mqdefault.jpg', sizes:'320x180', type:'image/jpeg'}];
         navigator.mediaSession.metadata = new MediaMetadata(meta);
       }catch(e){}
     }
@@ -622,6 +661,17 @@
 
   function loadTrack(idx, autoplay){
     currentIndex = idx;
+    if (isLink(SONGS[idx])){
+      pendingAutoplay = false;
+      showError('');
+      pauseYouTube();
+      isPlaying = false;
+      seek.value = 0; seek.style.setProperty('--fill','0%');
+      curTimeEl.textContent = '0:00'; durTimeEl.textContent = '0:00';
+      setStatus('○ Link — opens in a new tab', false);
+      updateUI();
+      return;
+    }
     pendingAutoplay = !!autoplay;
     showError('');
     seek.value = 0; seek.style.setProperty('--fill','0%');
@@ -636,6 +686,7 @@
     }
   }
   function togglePlay(){
+    if (isLink(SONGS[currentIndex])){ window.open(SONGS[currentIndex].url, '_blank', 'noopener'); return; }
     if (!playerReady || !player){ setStatus('◌ Player still loading…', false); return; }
     if (isPlaying){ player.pauseVideo(); }
     else { player.playVideo(); }
@@ -656,7 +707,7 @@
     }
   }
   function prevTrack(){
-    if (playerReady && player && player.getCurrentTime && player.getCurrentTime() > 3){ player.seekTo(0, true); return; }
+    if (!isLink(SONGS[currentIndex]) && playerReady && player && player.getCurrentTime && player.getCurrentTime() > 3){ player.seekTo(0, true); return; }
     var q = queue(); if(!q.length) return;
     var pos = q.indexOf(currentIndex);
     if (pos>0) loadTrack(q[pos-1], true);
@@ -707,6 +758,7 @@
           if (pendingAutoplay) player.playVideo();
         },
         onStateChange: function(ev){
+          if (isLink(SONGS[currentIndex])){ isPlaying=false; updateUI(); return; }
           ensureFsPermission();
           // YT.PlayerState: ENDED 0, PLAYING 1, PAUSED 2, BUFFERING 3, CUED 5
           if (ev.data===1){ isPlaying=true; setStatus('● Playing', true); showError(''); }
@@ -716,6 +768,7 @@
           updateUI();
         },
         onError: function(){
+          if (isLink(SONGS[currentIndex])) return;
           setStatus('○ Couldn\'t load that video', false);
           showError('That video didn\'t load from YouTube. Check your internet connection and tap the song again.');
           isPlaying=false; updateUI();
