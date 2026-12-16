@@ -107,16 +107,16 @@
     .video-card{padding:8px;margin-top:6px;border-radius:18px} .now-title{font-size:19px;margin:2px 0 2px}
     .now-row{margin-top:6px;gap:8px;flex-wrap:nowrap} .now-row>div{min-width:0 !important} .now-sub{font-size:12px} .status-pill{margin-top:6px;padding:4px 8px;font-size:11px}
     .thumb{width:72px;height:38px;flex-basis:72px} .song{min-height:50px;padding:5px 10px;gap:8px} .list{gap:8px}
-    .drag-handle{font-size:15px;padding:6px 0}
-    .song-link{width:34px;height:34px}
-    .song-play{width:36px;height:36px;flex-basis:36px;font-size:13px}
+    .drag-handle{font-size:15px;padding:12px 6px}
+    .song-link{width:40px;height:40px}
+    .song-play{width:40px;height:40px;flex-basis:40px;font-size:13px}
     .song-title{font-size:14px} .song-meta{font-size:11px;margin-top:2px}
     .controls{gap:6px;flex-wrap:nowrap;margin-top:0} .cbtn.icon{width:44px;height:44px;min-height:44px;flex:0 0 44px;font-size:17px}
     .play-btn{width:56px;height:56px;min-height:56px;flex:0 0 56px;font-size:22px}
     .cbtn.toggle{width:44px;height:44px;min-height:44px;flex:0 0 44px;padding:0;font-size:17px;border-radius:50%}
     .cbtn.toggle .toggle-label{display:none} .player{padding:6px 12px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-    input[type="range"]{height:20px;min-height:20px}
-    .tabs{flex-wrap:nowrap;margin:6px 0 6px;gap:6px} .tab{padding:5px 12px;font-size:13px;min-height:36px;white-space:nowrap}
+    input[type="range"]{height:28px;min-height:28px}
+    .tabs{flex-wrap:wrap;margin:6px 0 6px;gap:6px} .tab{padding:8px 14px;font-size:13px;min-height:40px;white-space:nowrap}
     .list{gap:6px}
   }
 </style>
@@ -150,7 +150,7 @@
   <div class="tabs" role="tablist" aria-label="Collections">
     <button class="tab" role="tab" data-filter="all" aria-selected="true">All songs <span class="count">164</span></button>
     <button class="tab" role="tab" data-filter="dance" aria-selected="false">Dance <span class="count">28</span></button>
-    <button class="tab" role="tab" data-filter="lunch" aria-selected="false">Lunch Timer <span class="count">5</span></button>
+    <button class="tab" role="tab" data-filter="class-timer" aria-selected="false">Class Timer <span class="count">5</span></button>
     <button class="tab" role="tab" data-filter="christmas-party" aria-selected="false">Christmas Party <span class="count">3</span></button>
     <button class="tab" role="tab" data-filter="nature-world" aria-selected="false">Nature &amp; World <span class="count">28</span></button>
     <button class="tab" role="tab" data-filter="recommendations" aria-selected="false">Recommendations <span class="count">16</span></button>
@@ -213,11 +213,11 @@
     { title: "Freeze Dance Song 2", artist: "The Kiboomers", collection: "dance", label: "Dance", type: "youtube", id: "3BLgIzdnvo8" },
     { title: "Hot Potato Song", artist: "Patty Shukla", collection: "dance", label: "Dance", type: "youtube", id: "kVLZGnGUFk4" },
     { title: "Musical Chairs Song", artist: "Patty Shukla", collection: "dance", label: "Dance", type: "youtube", id: "-oO7Vk3lNXM" },
-    { title: "3 Minute Timer Bomb (Mission Impossible)", artist: "Timer Topia", collection: "lunch", label: "Lunch Timer", type: "youtube", id: "z2dlN1guso8" },
-    { title: "5 Minute Clean Up Song with Countdown", artist: "Clean Up Song", collection: "lunch", label: "Lunch Timer", type: "youtube", id: "bXFjuymX4HI" },
-    { title: "1 Minute Timer Bomb (Mission Impossible)", artist: "Timer Topia", collection: "lunch", label: "Lunch Timer", type: "youtube", id: "6H8jMHyvDbk" },
-    { title: "Our Favorite Food Songs For Kids!", artist: "Super Simple Songs", collection: "lunch", label: "Lunch Timer", type: "youtube", id: "i_JQwhPKzdI" },
-    { title: "Songs About Food", artist: "Super Simple Songs", collection: "lunch", label: "Lunch Timer", type: "youtube", id: "vxq5TRCIOWA" },
+    { title: "3 Minute Timer Bomb (Mission Impossible)", artist: "Timer Topia", collection: "class-timer", label: "Class Timer", type: "youtube", id: "z2dlN1guso8" },
+    { title: "5 Minute Clean Up Song with Countdown", artist: "Clean Up Song", collection: "class-timer", label: "Class Timer", type: "youtube", id: "bXFjuymX4HI" },
+    { title: "1 Minute Timer Bomb (Mission Impossible)", artist: "Timer Topia", collection: "class-timer", label: "Class Timer", type: "youtube", id: "6H8jMHyvDbk" },
+    { title: "Our Favorite Food Songs For Kids!", artist: "Super Simple Songs", collection: "class-timer", label: "Class Timer", type: "youtube", id: "i_JQwhPKzdI" },
+    { title: "Songs About Food", artist: "Super Simple Songs", collection: "class-timer", label: "Class Timer", type: "youtube", id: "vxq5TRCIOWA" },
     { title: "Hello Reindeer, Goodbye Snowman", artist: "Super Simple Songs", collection: "christmas-party", label: "Christmas Party", type: "youtube", id: "qDL2HBPy9uQ" },
     { title: "We Wish You a Merry Christmas (Action Version)", artist: "Super Simple Songs", collection: "christmas-party", label: "Christmas Party", type: "youtube", id: "hNkvV4PR-q0" },
     { title: "Our Favorite Christmas Songs for Kids", artist: "Super Simple Songs", collection: "christmas-party", label: "Christmas Party", type: "youtube", id: "grhi8MLM1i8" },
@@ -406,6 +406,7 @@
     var builtin = builtinOrder(coll);
     var stored = null;
     try { stored = JSON.parse(localStorage.getItem('wjr2player-order-' + coll) || 'null'); } catch(e){ stored = null; }
+    if (!stored && coll === 'class-timer') { try { stored = JSON.parse(localStorage.getItem('wjr2player-order-lunch') || 'null'); } catch(e){ stored = null; } }
     if (!stored || Object.prototype.toString.call(stored) !== '[object Array]') return builtin;
     var out = [];
     stored.forEach(function(id){
