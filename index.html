@@ -148,13 +148,14 @@
   </section>
 
   <div class="tabs" role="tablist" aria-label="Collections">
-    <button class="tab" role="tab" data-filter="all" aria-selected="true">All songs <span class="count">164</span></button>
+    <button class="tab" role="tab" data-filter="all" aria-selected="true">All songs <span class="count">188</span></button>
     <button class="tab" role="tab" data-filter="dance" aria-selected="false">Dance <span class="count">23</span></button>
     <button class="tab" role="tab" data-filter="game-songs" aria-selected="false">Game Songs <span class="count">13</span></button>
+    <button class="tab" role="tab" data-filter="stop-dance" aria-selected="false">Stop Dance <span class="count">17</span></button>
     <button class="tab" role="tab" data-filter="class-timer" aria-selected="false">Class Timer <span class="count">5</span></button>
     <button class="tab" role="tab" data-filter="christmas-party" aria-selected="false">Christmas Party <span class="count">3</span></button>
     <button class="tab" role="tab" data-filter="nature-world" aria-selected="false">Nature &amp; World <span class="count">28</span></button>
-    <button class="tab" role="tab" data-filter="muse-rec" aria-selected="false">Muse Rec. <span class="count">8</span></button>
+    <button class="tab" role="tab" data-filter="muse-rec" aria-selected="false">Muse Rec. <span class="count">15</span></button>
     <button class="tab" role="tab" data-filter="hopscotch" aria-selected="false">Hopscotch <span class="count">28</span></button>
     <button class="tab" role="tab" data-filter="numbers" aria-selected="false">Numbers <span class="count">23</span></button>
     <button class="tab" role="tab" data-filter="phonics" aria-selected="false">Phonics <span class="count">23</span></button>
@@ -162,6 +163,7 @@
     <button class="tab" role="tab" data-filter="links" aria-selected="false">Links <span class="count">1</span></button>
   </div>
 
+  <div id="stopRule" style="display:none;background:linear-gradient(135deg,#ff8a00,#ff3d7f);color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px;font-size:clamp(18px,3vw,26px);font-weight:800;line-height:1.35;text-align:center">🎵 Music plays = DANCE! &nbsp; 🧊 Music stops = FREEZE like a statue! &nbsp; 🎵 Music plays again = DANCE!<div style="font-size:15px;font-weight:600;margin-top:6px">No elimination for preschool kids — everybody freezes, everybody dances again.</div></div>
   <div class="list" id="songList" role="list"></div>
   <div class="error" id="errorBox" role="alert"></div>
 </div>
@@ -222,6 +224,23 @@
     { title: "Red Light, Green Light", artist: "DJ Raphi", collection: "game-songs", label: "Game Songs", type: "youtube", id: "VEJHFsXJ5MY" },
     { title: "The Balloon Pop Dance Game!", artist: "Danny Go!", collection: "game-songs", label: "Game Songs", type: "youtube", id: "xkZkPhJX2JA" },
     { title: "Hokey Pokey", artist: "DJ Raphi", collection: "game-songs", label: "Game Songs", type: "youtube", id: "uZC6pwP3hvo" },
+    { title: "Party Freeze Dance Song", artist: "The Kiboomers", collection: "stop-dance", label: "Stop Dance · PRE / easy", type: "youtube", id: "2UcZWXvgMZE" },
+    { title: "Can You Dance And Stop?", artist: "Super Simple Play with Caitie!", collection: "stop-dance", label: "Stop Dance · PRE / easy · 2:49", type: "youtube", id: "Hi63z3wn9n8" },
+    { title: "Red Light, Green Light", artist: "Super Simple Songs", collection: "stop-dance", label: "Stop Dance · PRE / easy · 1:54", type: "youtube", id: "xoyEDrMDirA" },
+    { title: "Dance & Stop Song", artist: "The Kiboomers", collection: "stop-dance", label: "Stop Dance · PRE / easy · 2:38", type: "youtube", id: "x5V3acw9g0g" },
+    { title: "Christmas Freeze Dance 🎄", artist: "The Kiboomers", collection: "stop-dance", label: "Stop Dance · PRE / easy · 2:15 · 🎄 Christmas", type: "youtube", id: "eo9bpiwKpx4" },
+    { title: "DON'T WAKE SANTA Freeze Dance 🎄", artist: "The Kiboomers", collection: "stop-dance", label: "Stop Dance · PRE / easy · 3:35 · 🎄 Christmas", type: "youtube", id: "-48g3bJBFss" },
+    { title: "Santa Freeze Dance! 🎄", artist: "Danny Go!", collection: "stop-dance", label: "Stop Dance · MK / mixed · 🎄 Christmas", type: "youtube", id: "6qs0gGxb_Ms" },
+    { title: "Fire & Ice Freeze Dance!", artist: "Danny Go!", collection: "stop-dance", label: "Stop Dance · MK / mixed · 3:36", type: "youtube", id: "XYEjLXxT2xg" },
+    { title: "The Ice King Freeze Dance! ❄️", artist: "Danny Go!", collection: "stop-dance", label: "Stop Dance · MK / mixed · Winter", type: "youtube", id: "c9YiakkdS8k" },
+    { title: "The Gingerbread Cookie Dance! 🎄", artist: "Danny Go!", collection: "stop-dance", label: "Stop Dance · MK / mixed · 2:45 · 🎄 Christmas", type: "youtube", id: "LGy936i36DU" },
+    { title: "Danny's Sleigh Ride Adventure! 🎄", artist: "Danny Go!", collection: "stop-dance", label: "Stop Dance · MK / mixed · 4:04 · 🎄 Christmas", type: "youtube", id: "Av_U0SP2aBI" },
+    { title: "Candy Cane Crush! 🎄", artist: "Danny Go!", collection: "stop-dance", label: "Stop Dance · MK / mixed · 3:29 · 🎄 Christmas", type: "youtube", id: "Vnw0Mzsy8SQ" },
+    { title: "The Dance Freeze Song", artist: "Scratch Garden", collection: "stop-dance", label: "Stop Dance · MK / mixed · 4:32", type: "youtube", id: "A1vdKfXlB_g" },
+    { title: "Dance & Freeze", artist: "Jack Hartmann", collection: "stop-dance", label: "Stop Dance · MK / mixed · 2:29", type: "youtube", id: "1iDscTioa8E" },
+    { title: "Wintertime Dance and Freeze! ❄️", artist: "Jack Hartmann", collection: "stop-dance", label: "Stop Dance · Winter · 3:27", type: "youtube", id: "RI7x_3ev5H4" },
+    { title: "Snow Man Freeze Song ❄️", artist: "The Learning Station", collection: "stop-dance", label: "Stop Dance · Winter · 2:47", type: "youtube", id: "C0tVmABwMPs" },
+    { title: "Christmas Yoga Freeze Dance 🎄", artist: "Yoga Guppy", collection: "stop-dance", label: "Stop Dance · Winter · 3:30 · 🎄 Christmas", type: "youtube", id: "P0KjRThyGcM" },
     { title: "3 Minute Timer Bomb (Mission Impossible)", artist: "Timer Topia", collection: "class-timer", label: "Class Timer", type: "youtube", id: "z2dlN1guso8" },
     { title: "5 Minute Clean Up Song with Countdown", artist: "Clean Up Song", collection: "class-timer", label: "Class Timer", type: "youtube", id: "bXFjuymX4HI" },
     { title: "1 Minute Timer Bomb (Mission Impossible)", artist: "Timer Topia", collection: "class-timer", label: "Class Timer", type: "youtube", id: "6H8jMHyvDbk" },
@@ -258,6 +277,13 @@
     { title: "Inside One of Poland’s Largest Christmas Markets | Wrocław, Poland 🇵🇱", artist: "George Walking Tours", collection: "nature-world", label: "Nature & World", type: "youtube", id: "aTXcyk95tt0" },
     { title: "The Tiny World Of Insects | BBC Earth", artist: "BBC Earth", collection: "nature-world", label: "Nature & World", type: "youtube", id: "LJWsqaEiUao" },
     { title: "Earth at Night from Space in 8K | ISS Orbit on May 17, 2025", artist: "afarTV", collection: "nature-world", label: "Nature & World", type: "youtube", id: "hleo9FEVGyo" },
+    { title: "Animal", artist: "KIDZ BOP Kids", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "LpdwC-VI7FU" },
+    { title: "Everybody Celebrate", artist: "Super Simple Songs", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "iHP8FGwzjJg" },
+    { title: "Happen To Me", artist: "KIDZ BOP Kids ft. Russell Dickerson", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "749h5Sp7HL0" },
+    { title: "Bouncing Time!", artist: "Danny Go!", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "u-A3nCIvUGs" },
+    { title: "Banana Banana Meatball Song (Dance Along)", artist: "GoNoodle", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "BQ9q4U2P3ig" },
+    { title: "The Stomp Clap Dance Song", artist: "Danny Go!", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "nvDLe3FHcuY" },
+    { title: "Learn ABC", artist: "DJ Raphi", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "V6fGupFWQ7o" },
     { title: "Golden", artist: "KIDZ BOP Kids", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "btouk-6irm4" },
     { title: "HOT TO GO! (Dance Along)", artist: "KIDZ BOP Kids", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "qYHBIVakrok" },
     { title: "Alphabet Dance", artist: "Patty Shukla & Jack Hartmann", collection: "muse-rec", label: "Muse Rec.", type: "youtube", id: "c3m0-6K1bY0" },
@@ -427,7 +453,10 @@
     return -1;
   }
   function orderedIndices(coll){
-    return orders[coll].map(indexById).filter(function(i){ return i >= 0; });
+    return orders[coll].map(function(id){
+      for (var i = 0; i < SONGS.length; i++){ if (SONGS[i].collection === coll && songId(SONGS[i]) === id) return i; }
+      return -1;
+    }).filter(function(i){ return i >= 0; });
   }
 
   function ytEl(){ return document.getElementById('ytplayer'); }
@@ -543,6 +572,7 @@
   }
 
   function renderList(){
+    var sr=document.getElementById('stopRule'); if(sr) sr.style.display=(filter==='stop-dance')?'':'none';
     listEl.innerHTML = '';
     var q = queue();
     q.forEach(function(si){
