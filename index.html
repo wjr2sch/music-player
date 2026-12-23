@@ -163,7 +163,6 @@
     <button class="tab" role="tab" data-filter="links" aria-selected="false">Links <span class="count">1</span></button>
   </div>
 
-  <div id="stopRule" style="display:none;background:linear-gradient(135deg,#ff8a00,#ff3d7f);color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px;font-size:clamp(18px,3vw,26px);font-weight:800;line-height:1.35;text-align:center">🎵 Music plays = DANCE! &nbsp; 🧊 Music stops = FREEZE like a statue! &nbsp; 🎵 Music plays again = DANCE!<div style="font-size:15px;font-weight:600;margin-top:6px">No elimination for preschool kids — everybody freezes, everybody dances again.</div></div>
   <div class="list" id="songList" role="list"></div>
   <div class="error" id="errorBox" role="alert"></div>
 </div>
@@ -572,7 +571,6 @@
   }
 
   function renderList(){
-    var sr=document.getElementById('stopRule'); if(sr) sr.style.display=(filter==='stop-dance')?'':'none';
     listEl.innerHTML = '';
     var q = queue();
     q.forEach(function(si){
